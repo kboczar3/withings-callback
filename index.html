@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Withings Callback</title>
+  <meta name="color-scheme" content="light dark" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4efe7;
+      --bg-accent: #dfecee;
+      --panel: rgba(255, 252, 247, 0.94);
+      --panel-strong: #fffdfa;
+      --ink: #11242b;
+      --muted: #5f7278;
+      --border: rgba(17, 36, 43, 0.12);
+      --accent: #105a66;
+      --accent-warm: #de7444;
+      --accent-soft: rgba(16, 90, 102, 0.1);
+      --shadow: 0 18px 42px rgba(17, 36, 43, 0.12);
+      --success: #17643e;
+      --success-bg: rgba(23, 100, 62, 0.1);
+      --warning: #8d4e17;
+      --warning-bg: rgba(141, 78, 23, 0.12);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #0d171d;
+        --bg-accent: #11252f;
+        --panel: rgba(17, 31, 40, 0.94);
+        --panel-strong: #15232b;
+        --ink: #eff6f5;
+        --muted: #9db0b6;
+        --border: rgba(220, 235, 239, 0.1);
+        --accent: #8fd0dc;
+        --accent-warm: #ff9d6c;
+        --accent-soft: rgba(143, 208, 220, 0.12);
+        --shadow: 0 18px 42px rgba(0, 0, 0, 0.3);
+        --success: #79d3a1;
+        --success-bg: rgba(36, 131, 80, 0.18);
+        --warning: #ffbe74;
+        --warning-bg: rgba(181, 102, 30, 0.18);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(143, 208, 220, 0.2), transparent 28%),
+        linear-gradient(180deg, var(--bg-accent) 0%, var(--bg) 100%);
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 18px 64px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.3rem, 5vw, 4.8rem);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+    }
+
+    .lead {
+      margin: 0;
+      max-width: 46rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      backdrop-filter: blur(12px);
+    }
+
+    .panel + .panel {
+      margin-top: 16px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .status.success {
+      color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .status.warning {
+      color: var(--warning);
+      background: var(--warning-bg);
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+      flex: 0 0 auto;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .metric {
+      padding: 16px;
+      background: var(--panel-strong);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-family: ui-monospace, "SFMono-Regular", monospace;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 1.4rem;
+    }
+
+    .section-copy {
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    textarea,
+    pre {
+      margin: 0;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--panel-strong);
+      color: var(--ink);
+      font: 0.95rem/1.5 ui-monospace, "SFMono-Regular", monospace;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 128px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 140ms ease, opacity 140ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .secondary {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .notes {
+      display: grid;
+      gap: 10px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .notes strong {
+      color: var(--ink);
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    @media (max-width: 720px) {
+      main {
+        padding-top: 22px;
+      }
+
+      .panel {
+        padding: 18px;
+        border-radius: 22px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Withings<br />Callback</h1>
+        <p class="lead">
+          Ta strona sluzy tylko do przechwycenia przekierowania OAuth z Withings. Pokazuje pelny URL,
+          kod autoryzacyjny i gotowa komende, ktora trzeba odpalic na Macu `home`, zeby zapisac tokeny.
+        </p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="status warning" id="statusBadge">
+        <span class="status-dot"></span>
+        <span id="statusText">Brak parametrow `code` i `state` w URL.</span>
+      </div>
+
+      <div class="meta-grid">
+        <article class="metric">
+          <div class="metric-label">Kod autoryzacyjny</div>
+          <div class="metric-value" id="codeValue">-</div>
+        </article>
+        <article class="metric">
+          <div class="metric-label">State</div>
+          <div class="metric-value" id="stateValue">-</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="section-title">Pelny redirect URL</h2>
+      <p class="section-copy">
+        To jest wartosc, ktora najlepiej przekazac do `weight_tracker.py withings-auth-complete`.
+      </p>
+      <div class="stack">
+        <textarea id="fullUrl" readonly></textarea>
+        <div class="actions">
+          <button class="primary" id="copyUrlButton" type="button">Kopiuj pelny URL</button>
+          <button class="secondary" id="copyCodeButton" type="button">Kopiuj sam code</button>
+          <button class="secondary" id="copyStateButton" type="button">Kopiuj sam state</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="section-title">Gotowa komenda</h2>
+      <p class="section-copy">
+        Wklej to w Terminalu na `home`, w zalogowanej sesji desktopowej. Nie przez `ssh`.
+      </p>
+      <div class="stack">
+        <pre id="commandBlock">python3 weight_tracker.py withings-auth-complete --redirect-url 'TU_PELNY_URL'</pre>
+        <div class="actions">
+          <button class="primary" id="copyCommandButton" type="button">Kopiuj komende</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="section-title">Co dalej</h2>
+      <div class="notes">
+        <div><strong>1.</strong> Przed ta strona uruchom na `home`: <code>python3 weight_tracker.py withings-auth-url</code></div>
+        <div><strong>2.</strong> Po przekierowaniu skopiuj komende z tej strony i wykonaj ja szybko. Kod OAuth Withings wygasa mniej wiecej po 30 sekundach.</div>
+        <div><strong>3.</strong> Potem odpal: <code>python3 weight_tracker.py sync-withings --full-history</code></div>
+        <div><strong>4.</strong> Jesli wszystko przejdzie, mozna doladowac scheduler <code>com.codex.wf-count.weight.plist</code>.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const query = new URLSearchParams(window.location.search);
+    const code = query.get('code') || '';
+    const state = query.get('state') || '';
+    const fullUrl = window.location.href;
+
+    const statusBadge = document.getElementById('statusBadge');
+    const statusText = document.getElementById('statusText');
+    const codeValue = document.getElementById('codeValue');
+    const stateValue = document.getElementById('stateValue');
+    const fullUrlField = document.getElementById('fullUrl');
+    const commandBlock = document.getElementById('commandBlock');
+
+    function shellEscape(value) {
+      return `'${String(value).replace(/'/g, `'\"'\"'`)}'`;
+    }
+
+    function updateContent() {
+      fullUrlField.value = fullUrl;
+      codeValue.textContent = code || '-';
+      stateValue.textContent = state || '-';
+
+      if (code && state) {
+        statusBadge.classList.remove('warning');
+        statusBadge.classList.add('success');
+        statusText.textContent = 'Wyglada dobrze. URL zawiera `code` i `state`.';
+      } else if (code) {
+        statusBadge.classList.remove('success');
+        statusBadge.classList.add('warning');
+        statusText.textContent = 'Jest `code`, ale nie ma `state`. Lepiej sprawdzic, czy callback jest kompletny.';
+      } else {
+        statusBadge.classList.remove('success');
+        statusBadge.classList.add('warning');
+        statusText.textContent = 'Brak parametrow `code` i `state` w URL.';
+      }
+
+      commandBlock.textContent = `python3 weight_tracker.py withings-auth-complete --redirect-url ${shellEscape(fullUrl)}`;
+    }
+
+    async function copyText(text, button, fallbackLabel) {
+      const original = button.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = 'Skopiowano';
+      } catch (error) {
+        button.textContent = fallbackLabel;
+      }
+      window.setTimeout(() => {
+        button.textContent = original;
+      }, 1400);
+    }
+
+    document.getElementById('copyUrlButton').addEventListener('click', () => {
+      copyText(fullUrl, document.getElementById('copyUrlButton'), 'Skopiuj recznie');
+    });
+
+    document.getElementById('copyCodeButton').addEventListener('click', () => {
+      copyText(code, document.getElementById('copyCodeButton'), 'Skopiuj recznie');
+    });
+
+    document.getElementById('copyStateButton').addEventListener('click', () => {
+      copyText(state, document.getElementById('copyStateButton'), 'Skopiuj recznie');
+    });
+
+    document.getElementById('copyCommandButton').addEventListener('click', () => {
+      copyText(commandBlock.textContent, document.getElementById('copyCommandButton'), 'Skopiuj recznie');
+    });
+
+    updateContent();
+  </script>
+</body>
+</html>
